@@ -1,0 +1,6 @@
+textual>=0.50.0
+numpy>=0.21
+sounddevice>=0.4
+pygame>=2.5
+python-dotenv>=1.0
+requests>=2.31

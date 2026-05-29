@@ -1,0 +1,17 @@
+[project]
+name = "voice-translator"
+version = "0.1.0"
+description = "PC audio to Korean speech translator (jp-kr-simultaneous-interpreter)"
+requires-python = ">=3.10"
+dependencies = [
+    "textual>=0.50.0",
+    "numpy>=0.21",
+    "sounddevice>=0.4",
+    "pygame>=2.5",
+    "minimax-python>=0.1",
+    "python-dotenv>=1.0",
+    "requests>=2.31",
+]
+
+[project.scripts]
+voice-translator = "voice_translator.__main__:main"
