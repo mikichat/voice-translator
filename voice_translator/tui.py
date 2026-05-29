@@ -60,7 +60,8 @@ class TranslatorTUI(App):
         yield Log(id="log-area")
         yield Container(
             Button("▶ 시작", id="btn-start", variant="success"),
-            Button("⏹ 종료", id="btn-stop", variant="error"),
+            Button("⏹ 중지", id="btn-stop", variant="warning"),
+            Button("✕ 종료", id="btn-quit", variant="error"),
             id="control-bar",
         )
 
@@ -91,6 +92,10 @@ class TranslatorTUI(App):
                 self._start_capture()
             case "btn-stop":
                 self._stop_capture()
+            case "btn-quit":
+                self._running = False
+                self.audio.stop()
+                self.exit()
 
     # ── Capture Loop ────────────────────────────────────────
     def _start_capture(self):
@@ -120,7 +125,7 @@ class TranslatorTUI(App):
                     continue
 
                 # 로그 출력
-                self.post_message(self._log_msg(result))
+                self._write_to_log(result)
 
                 # 한국어 TTS
                 tts_audio = self.minimax.text_to_speech(
@@ -132,13 +137,12 @@ class TranslatorTUI(App):
                     self._play_audio(tts_audio, pygame)
 
             except Exception as e:
-                self.post_message(self._log_msg({"original": "", "lang": None, "korean": f"오류: {e}"}))
+                self._write_to_log({"original": "", "lang": None, "korean": f"오류: {e}"})
 
-    def _log_msg(self, result: dict) -> Log.Event:
+    def _write_to_log(self, result: dict) -> None:
+        log = self.query_one("#log-area", Log)
         lang_tag = result.get("lang", "?") or "?"
-        return Log.Event(
-            f"[{lang_tag}] {result['original']}  →  {result['korean']}"
-        )
+        log.write_line(f"[{lang_tag}] {result['original']}  →  {result['korean']}")
 
     @staticmethod
     def _play_audio(audio_bytes: bytes, pygame):

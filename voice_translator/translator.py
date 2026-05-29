@@ -1,4 +1,5 @@
 """번역 로직 (다중 언어 → 한국어)"""
+import subprocess
 from .minimax_client import MinimaxClient
 
 
@@ -41,29 +42,13 @@ class Translator:
         return "en"
 
     def _translate_to_korean(self, text: str, src_lang: str) -> str:
-        """Minimax 번역 API로 한국어 번역"""
-        # Minimax 번역 endpoint가 없다면 text-to-text 모델 사용
-        payload = {
-            "model": "chat-01",
-            "messages": [
-                {
-                    "role": "system",
-                    "content": f"Translate the following {LANG_MAP[src_lang]} text to Korean. Only respond with the Korean translation, nothing else.",
-                },
-                {"role": "user", "content": text},
-            ],
-            "temperature": 0.3,
-        }
-        headers = {
-            "Authorization": f"Bearer {self.client.api_key}",
-            "Content-Type": "application/json",
-        }
-        import requests
-        resp = requests.post(
-            "https://api.minimax.chat/v1/chat/completions",
-            json=payload,
-            headers=headers,
+        """mmx CLI로 한국어 번역"""
+        prompt = f"Translate the following {LANG_MAP[src_lang]} text to Korean. Only respond with the Korean translation, nothing else.\n\n{text}"
+        result = subprocess.run(
+            ["mmx", "text", "chat", "--message", prompt],
+            capture_output=True,
+            text=True,
             timeout=30,
         )
-        resp.raise_for_status()
-        return resp.json()["choices"][0]["message"]["content"].strip()
+        result.check_returncode()
+        return result.stdout.strip()
